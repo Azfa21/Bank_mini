@@ -44,7 +44,7 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-stone-100 pt-5">
                         <div>
-                            <x-input-label for="class_name">Kelas (opsional)</x-input-label>
+                            <x-input-label for="class_name">Kelas</x-input-label>
                             <x-input id="class_name" name="class_name" :value="old('class_name', $member->class_name)" list="kelas-opsi" placeholder="Contoh: XI RPL 2" aria-describedby="class-name-help" />
                             <p id="class-name-help" class="text-[13px] text-stone-600 mt-1.5">
                                 @if ($member->class_name)

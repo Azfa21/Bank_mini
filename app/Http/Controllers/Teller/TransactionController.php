@@ -10,6 +10,7 @@ use App\Http\Requests\Teller\StoreWithdrawalRequest;
 use App\Models\Account;
 use App\Models\Transaction;
 use App\Services\AuditLogService;
+use App\Services\DailyReportService;
 use App\Services\TransactionService;
 use App\Services\WithdrawalBookingService;
 
@@ -18,6 +19,7 @@ class TransactionController extends Controller
     public function __construct(
         protected TransactionService $transactions,
         protected WithdrawalBookingService $withdrawalBookings,
+        protected DailyReportService $dailyReports,
     ) {}
 
     public function createDeposit(Account $account)
@@ -81,8 +83,9 @@ class TransactionController extends Controller
         }
 
         $withdrawalDaily = $this->withdrawalBookings->dailyStatus($account);
+        $cashDrawerBalance = $this->dailyReports->cashBalance(request()->user(), now()->toDateString());
 
-        return view('teller.withdrawal-create', compact('account', 'withdrawalDaily'));
+        return view('teller.withdrawal-create', compact('account', 'withdrawalDaily', 'cashDrawerBalance'));
     }
 
     public function storeWithdrawal(StoreWithdrawalRequest $request, Account $account)

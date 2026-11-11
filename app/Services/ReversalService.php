@@ -14,6 +14,7 @@ class ReversalService
 {
     public function __construct(
         protected SequenceService $sequences,
+        protected DailyReportService $dailyReports,
     ) {}
 
     /**
@@ -23,6 +24,7 @@ class ReversalService
     public function reverse(Transaction $original, User $actor, string $reason): Transaction
     {
         return DB::transaction(function () use ($original, $actor, $reason) {
+            $teller = $this->dailyReports->lockTellerForCash((int) $original->teller_id);
             $this->assertReportNotApproved($original);
 
             $transaction = Transaction::query()->lockForUpdate()->findOrFail($original->id);
@@ -51,6 +53,10 @@ class ReversalService
 
             $amount = (int) $transaction->amount;
             $balanceBefore = (int) $account->balance;
+
+            if ($transaction->type === 'deposit') {
+                $this->dailyReports->assertCashAvailable($teller, $amount);
+            }
 
             $balanceAfter = match ($transaction->type) {
                 'deposit' => $this->reverseDeposit($account, $amount),

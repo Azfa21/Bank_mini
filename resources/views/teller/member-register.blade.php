@@ -44,7 +44,7 @@
             </div>
 
             <div>
-                <x-input-label for="class_name">Kelas (opsional)</x-input-label>
+                <x-input-label for="class_name">Kelas</x-input-label>
                 <x-input id="class_name" name="class_name" :value="old('class_name')" list="kelas-opsi" placeholder="Contoh: X RPL 1" aria-describedby="class-name-help" />
                 <p id="class-name-help" class="text-[13px] text-stone-600 mt-1.5">Terisi otomatis di loket saat anggota mengaktivasi rekening.</p>
                 <x-input-error :message="$errors->first('class_name')" />

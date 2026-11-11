@@ -17,6 +17,7 @@ class TransactionService
     public function __construct(
         protected SequenceService $sequences,
         protected WithdrawalBookingService $withdrawalBookings,
+        protected DailyReportService $dailyReports,
     ) {}
 
     public const ACCOUNT_CODE_CASH = AccountingService::ACCOUNT_CODE_CASH_TELLER;
@@ -28,6 +29,7 @@ class TransactionService
     public function deposit(Account $account, array $data, User $teller): Transaction
     {
         return DB::transaction(function () use ($account, $data, $teller) {
+            $this->dailyReports->lockTellerForCash($teller->id);
             $locked = Account::query()->lockForUpdate()->findOrFail($account->id);
             $this->assertAccountActive($locked);
             $this->assertTellerDayOpen($teller);
@@ -77,6 +79,7 @@ class TransactionService
         $this->verifySaverPin($customer, $pin, 'penarikan', $teller->id);
 
         return DB::transaction(function () use ($account, $data, $teller) {
+            $this->dailyReports->lockTellerForCash($teller->id);
             $locked = Account::query()->lockForUpdate()->findOrFail($account->id);
             $this->assertAccountActive($locked);
             $this->assertTellerDayOpen($teller);
@@ -106,6 +109,8 @@ class TransactionService
                     'Saldo setelah penarikan tidak boleh kurang dari Rp '.number_format($minimumBalance).'.'
                 );
             }
+
+            $this->dailyReports->assertCashAvailable($teller, $amount);
 
             $transaction = $this->createTransaction(
                 $locked,
@@ -151,6 +156,7 @@ class TransactionService
     public function withdrawClosurePayout(Account $account, User $teller, string $reason): ?Transaction
     {
         return DB::transaction(function () use ($account, $teller, $reason) {
+            $this->dailyReports->lockTellerForCash($teller->id);
             $locked = Account::query()->lockForUpdate()->findOrFail($account->id);
             $this->assertAccountActive($locked);
 
@@ -170,6 +176,7 @@ class TransactionService
                 $amount,
                 $this->withdrawalBookings->dailyStatus($locked)['booking']?->id,
             );
+            $this->dailyReports->assertCashAvailable($teller, $amount);
 
             $transaction = $this->createTransaction(
                 $locked,

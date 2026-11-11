@@ -127,7 +127,7 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <section aria-label="Aktivitas terbaru" class="lg:col-span-2 bg-white rounded-xl border border-stone-200 p-5">
+        <section aria-label="Aktivitas terbaru" class="lg:col-span-3 bg-white rounded-xl border border-stone-200 p-5">
             <h2 class="text-sm font-medium text-stone-900 mb-4">Aktivitas terbaru (5 terakhir)</h2>
             <div class="space-y-3">
                 @forelse ($recentLogs as $log)
@@ -147,24 +147,5 @@
                 @endforelse
             </div>
         </section>
-
-        <div class="bg-white rounded-xl border border-stone-200 p-5 space-y-4">
-            <h2 class="text-sm font-medium text-stone-900">Akses Cepat</h2>
-            <a href="{{ route('admin.users.index') }}" class="block rounded-lg border border-stone-200 p-4 hover:border-brand-300 transition-colors">
-                <div class="text-sm font-medium text-stone-900">Kelola Pengguna</div>
-                <div class="text-xs text-stone-500 mt-1">Tambah, ubah, blokir akun internal.</div>
-            </a>
-            <a href="{{ route('admin.savers.index') }}" class="block rounded-lg border border-stone-200 p-4 hover:border-brand-300 transition-colors">
-                <div class="text-sm font-medium text-stone-900">Kelola Penabung</div>
-                <div class="text-xs text-stone-500 mt-1">Profil siswa, rekening, dan saldo.</div>
-            </a>
-            <a href="{{ route('admin.reports.general-ledger') }}" class="block rounded-lg border border-stone-200 p-4 hover:border-brand-300 transition-colors">
-                <div class="text-sm font-medium text-stone-900">Buku Besar &amp; Mutasi Kas</div>
-                <div class="text-xs text-stone-500 mt-1">Saldo akun kas dan mutasi per akun.</div>
-            </a>
-            <a href="{{ route('admin.config.edit') }}" class="block rounded-lg border border-stone-200 p-4 hover:border-brand-300 transition-colors">
-                <div class="text-sm font-medium text-stone-900">Konfigurasi Sistem</div>
-            </a>
-        </div>
     </div>
 @endsection

@@ -18,6 +18,27 @@ class DailyReportService
         protected SequenceService $sequences,
     ) {}
 
+    public function lockTellerForCash(int $tellerId): User
+    {
+        return User::query()->lockForUpdate()->findOrFail($tellerId);
+    }
+
+    public function cashBalance(User $teller, string $date): int
+    {
+        return (int) $this->recap($teller, $date)['closing_balance_system'];
+    }
+
+    public function assertCashAvailable(User $teller, int $amount): void
+    {
+        $available = $this->cashBalance($teller, now()->toDateString());
+
+        if ($amount > $available) {
+            throw new TransactionValidationException(
+                'Kas laci hari ini hanya tersedia Rp '.number_format(max(0, $available), 0, ',', '.').'. Ajukan permintaan kas sebelum mengeluarkan kas.'
+            );
+        }
+    }
+
     public function recap(User $teller, string $date): array
     {
         // Model kas utama: setiap laporan yang disetujui menyapu seluruh kas laci ke kas utama,
@@ -104,7 +125,14 @@ class DailyReportService
     public function createReport(User $teller, string $date): DailyReport
     {
         return DB::transaction(function () use ($teller, $date) {
+            $this->lockTellerForCash($teller->id);
             $recap = $this->recap($teller, $date);
+
+            if ((int) $recap['closing_balance_system'] < 0) {
+                throw new TransactionValidationException(
+                    'Saldo kas laci hari ini minus. Ajukan permintaan kas sebelum membuat laporan penutupan.'
+                );
+            }
 
             $existing = DailyReport::where('teller_id', $teller->id)
                 ->whereDate('report_date', $date)
@@ -165,10 +193,10 @@ class DailyReportService
     public function approve(DailyReport $report, User $approver, string $notes): DailyReport
     {
         return DB::transaction(function () use ($report, $approver, $notes) {
+            $teller = $this->lockTellerForCash((int) $report->teller_id);
             $locked = DailyReport::query()->lockForUpdate()->findOrFail($report->id);
 
             if ($locked->transactions()->exists()) {
-                $teller = User::findOrFail($locked->teller_id);
                 $currentRecap = $this->recap(
                     $teller,
                     $locked->report_date->toDateString(),
@@ -187,6 +215,12 @@ class DailyReportService
 
             if ($locked->status !== 'submitted') {
                 throw new TransactionValidationException('Hanya laporan berstatus menunggu validasi yang dapat disetujui.');
+            }
+
+            if ((int) $locked->closing_balance_system < 0) {
+                throw new TransactionValidationException(
+                    'Laporan tidak dapat disetujui karena saldo kas laci negatif. Tolak laporan agar Teller dapat mengajukan permintaan kas.'
+                );
             }
 
             $locked->update([
@@ -275,6 +309,7 @@ class DailyReportService
     public function reject(DailyReport $report, User $approver, string $notes): DailyReport
     {
         return DB::transaction(function () use ($report, $approver, $notes) {
+            $this->lockTellerForCash((int) $report->teller_id);
             $locked = DailyReport::query()->lockForUpdate()->findOrFail($report->id);
 
             if ($locked->status !== 'submitted') {

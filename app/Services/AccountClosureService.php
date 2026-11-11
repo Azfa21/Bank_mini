@@ -17,6 +17,7 @@ class AccountClosureService
     public function __construct(
         protected TransactionService $transactions,
         protected ReversalService $reversals,
+        protected DailyReportService $dailyReports,
     ) {}
 
     /**
@@ -35,6 +36,7 @@ class AccountClosureService
         $this->transactions->verifySaverPin($saver, $pin, 'penutupan rekening', $teller->id);
 
         return DB::transaction(function () use ($account, $saver, $teller, $notes) {
+            $this->dailyReports->lockTellerForCash($teller->id);
             $locked = Account::query()->lockForUpdate()->findOrFail($account->id);
 
             if ($locked->status !== 'active') {

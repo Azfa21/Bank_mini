@@ -17,6 +17,7 @@ class CashRequestService
 
     public function __construct(
         protected SequenceService $sequences,
+        protected DailyReportService $dailyReports,
     ) {}
 
     /**
@@ -58,6 +59,7 @@ class CashRequestService
     public function approve(CashRequest $request, User $approver, ?string $notes): CashRequest
     {
         return DB::transaction(function () use ($request, $approver, $notes) {
+            $this->dailyReports->lockTellerForCash((int) $request->teller_id);
             $locked = CashRequest::query()->lockForUpdate()->findOrFail($request->id);
 
             if ($locked->teller_id === $approver->id) {

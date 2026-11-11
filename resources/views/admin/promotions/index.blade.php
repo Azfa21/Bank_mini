@@ -9,9 +9,8 @@
     <x-form-errors />
 
     @if ($alreadyRun)
-        <div role="status" class="mb-4 p-4 bg-amber-50 border border-amber-200 text-amber-900 text-sm rounded-xl">
-            <p class="font-semibold">Kenaikan kelas tahun ajaran {{ $lastRun }} sudah pernah dijalankan.</p>
-            <p class="mt-1">Jalankan lagi hanya kalau proses sebelumnya salah kelas. Anggota dan penabung yang sudah naik akan naik sekali lagi, jadi periksa dulu daftar kelas di bawah.</p>
+        <div>
+            
         </div>
     @endif
 
@@ -152,7 +151,7 @@
                 <div class="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-900">
                     <label class="flex items-start gap-2.5 min-h-[44px] cursor-pointer">
                         <input type="checkbox" name="confirm_repeat" value="1" @checked(old('confirm_repeat')) class="mt-0.5 w-4 h-4 rounded border-stone-400 text-brand-800 focus:ring-brand-800">
-                        <span>Ya, jalankan lagi untuk tahun ajaran {{ $academicYear }}. Saya sudah memeriksa tindakan tiap kelas.</span>
+                        <span>Saya sudah memeriksa tindakan tiap kelas.</span>
                     </label>
                 </div>
             @endif

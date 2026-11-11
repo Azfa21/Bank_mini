@@ -7,7 +7,7 @@
     <div class="mb-5">
         <p class="text-xs font-semibold text-brand-900">PERSETUJUAN TELLER</p>
         <h1 class="text-2xl font-bold text-stone-900 mt-1">Booking penarikan</h1>
-        <p class="text-sm text-stone-600 mt-1">Tinjau rencana penarikan harian di atas Rp 1.000.000. Persetujuan menaikkan batas total hanya pada tanggal booking.</p>
+       
     </div>
 
     @if ($bookings->isEmpty())
