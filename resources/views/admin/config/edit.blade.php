@@ -21,22 +21,6 @@
             </div>
 
             <div>
-                <x-input-label for="minimum_balance">Saldo mengendap (Rp) wajib</x-input-label>
-                <x-input id="minimum_balance" name="minimum_balance" type="number" inputmode="numeric" :value="$configs->get('minimum_balance')->config_value ?? 10000" min="0" required
-                    aria-describedby="min-help" />
-                <p id="min-help" class="text-[13px] text-stone-600 mt-1.5">Sisa penarikan tidak boleh di bawah ini.</p>
-                <x-input-error :message="$errors->first('minimum_balance')" />
-            </div>
-
-            <div>
-                <x-input-label for="min_deposit_to_activate">Setoran minimal aktivasi anggota (Rp) wajib</x-input-label>
-                <x-input id="min_deposit_to_activate" name="min_deposit_to_activate" type="number" inputmode="numeric" :value="$configs->get('min_deposit_to_activate')->config_value ?? 10000" min="0" required
-                    aria-describedby="activate-help" />
-                <p id="activate-help" class="text-[13px] text-stone-600 mt-1.5">Anggota otomatis menjadi penabung setelah setoran minimal ini.</p>
-                <x-input-error :message="$errors->first('min_deposit_to_activate')" />
-            </div>
-
-            <div>
                 <x-input-label for="class_majors">Jurusan <span class="text-stone-500 font-normal">(pisahkan dengan koma)</span></x-input-label>
                 <x-input id="class_majors" name="class_majors" :value="$configs->get('class_majors')->config_value ?? implode(', ', \App\Support\ClassRoom::DEFAULT_MAJORS)"
                     aria-describedby="majors-help" />

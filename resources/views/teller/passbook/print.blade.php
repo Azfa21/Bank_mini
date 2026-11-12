@@ -58,16 +58,17 @@
                     @endphp
                     <tr class="border-b border-stone-300 h-8 align-top">
                         @if ($row)
+                            @php($counterparty = $row->counterpartyAccountFor($account->id))
                             <td class="py-1 pr-1 text-stone-500">{{ $line }}</td>
                             <td class="py-1 pr-1">{{ $row->transaction_at?->format('d/m/Y') }}</td>
                             <td class="py-1 pr-1">
-                                {{ $row->typeLabel() }}
-                                <span class="text-stone-500">{{ $row->receipt_number }}</span>
-                                @if ($row->type === 'transfer' && $row->recipient_account_id === $account->id)
-                                    <span class="text-stone-500">(masuk)</span>
-                                @elseif ($row->type === 'transfer')
-                                    <span class="text-stone-500">(keluar)</span>
+                                {{ $row->directionLabelFor($account->id) }}
+                                @if ($counterparty)
+                                    <span class="text-stone-600">
+                                        {{ $row->isCreditFor($account->id) ? 'dari' : 'ke' }} {{ $counterparty->saver?->full_name ?? 'Penabung' }} ({{ $counterparty->account_number }})
+                                    </span>
                                 @endif
+                                <span class="text-stone-500">{{ $row->receipt_number }}</span>
                             </td>
                             <td class="py-1 text-right font-mono">
                                 @if ($row->isCreditFor($account->id))
@@ -79,7 +80,7 @@
                                     {{ number_format($row->amount, 0, ',', '.') }}
                                 @endif
                             </td>
-                            <td class="py-1 text-right font-mono">{{ number_format($row->balance_after, 0, ',', '.') }}</td>
+                            <td class="py-1 text-right font-mono">{{ number_format($row->account_balance_after, 0, ',', '.') }}</td>
                         @else
                             <td class="py-1 pr-1 text-stone-300">{{ $line }}</td>
                             <td colspan="5" class="py-1"></td>

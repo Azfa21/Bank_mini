@@ -61,7 +61,7 @@ class ReceiptEnrichmentTest extends TellerTestCase
         $transaction = app(TransactionService::class)->transfer(
             $this->account,
             $recipient,
-            ['amount' => 10000, 'slip_number' => 'SLIP-RCP-003'],
+            ['amount' => 10000, 'slip_number' => 'SLIP-RCP-003', 'notes' => 'Iuran kelas'],
             '123456',
             $this->teller,
         );
@@ -72,7 +72,9 @@ class ReceiptEnrichmentTest extends TellerTestCase
             ->assertSee('Transfer Antar Rekening')
             ->assertSee('Rekening tujuan')
             ->assertSee('2026/2027-988')
-            ->assertSee('Rudi Penerima');
+            ->assertSee('Rudi Penerima')
+            ->assertSee('Keterangan')
+            ->assertSee('Iuran kelas');
     }
 
     public function test_reversal_receipt_marks_pembalik_and_original_number(): void

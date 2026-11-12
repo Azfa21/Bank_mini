@@ -80,7 +80,6 @@
                     <x-primary-button variant="danger" id="withdraw-submit" data-loading-text="Memeriksa PIN dan saldo..." class="w-full">
                         Simpan penarikan
                     </x-primary-button>
-                    <p class="text-[13px] text-stone-600 text-center">Periksa nominal dan PIN dulu. Transaksi tersimpan tidak bisa diubah.</p>
                 </form>
             </div>
         </section>

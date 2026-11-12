@@ -14,7 +14,8 @@
             @csrf @method('PUT')
             <div>
                 <x-input-label for="nis">NIS</x-input-label>
-                <x-input id="nis" name="nis" :value="$member->nis" required />
+                <x-input id="nis" name="nis" :value="$member->nis" inputmode="numeric" maxlength="5" aria-describedby="nis-help" required />
+                <p id="nis-help" class="text-[13px] text-stone-600 mt-1.5">NIS baru maksimal 5 digit. NIS lama dapat tetap digunakan.</p>
             </div>
             <div>
                 <x-input-label for="full_name">Nama Lengkap</x-input-label>

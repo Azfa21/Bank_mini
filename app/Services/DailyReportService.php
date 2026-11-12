@@ -34,7 +34,7 @@ class DailyReportService
 
         if ($amount > $available) {
             throw new TransactionValidationException(
-                'Kas laci hari ini hanya tersedia Rp '.number_format(max(0, $available), 0, ',', '.').'. Ajukan permintaan kas sebelum mengeluarkan kas.'
+                'Kas laci hari ini hanya tersedia Rp '.number_format(max(0, $available), 0, ',', '.')
             );
         }
     }
@@ -56,9 +56,14 @@ class DailyReportService
             ->where('status', 'approved')
             ->sum('closing_balance_system');
 
+        $sweptToday = (int) DailyReport::where('teller_id', $teller->id)
+            ->whereDate('report_date', $date)
+            ->where('status', 'approved')
+            ->sum('closing_balance_system');
+
         $opening = $before['deposit'] - $before['withdrawal'] + $receivedBefore - $sweptBefore;
 
-        $systemEnding = $opening + $today['deposit'] + $receivedToday - $today['withdrawal'];
+        $systemEnding = $opening + $today['deposit'] + $receivedToday - $today['withdrawal'] - $sweptToday;
 
         return [
             'opening_balance' => $opening,

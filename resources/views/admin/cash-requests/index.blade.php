@@ -27,7 +27,7 @@
         <h2 class="text-[15px] font-bold text-stone-900 mb-3">Menunggu keputusan</h2>
         @if ($pending->isEmpty())
             <div class="bg-white rounded-2xl border border-stone-200 p-6 text-sm text-stone-600">
-                Belum ada permintaan kas yang menunggu. Teller mengajukannya lewat menu Permintaan Kas.
+                Belum ada permintaan kas yang menunggu.
             </div>
         @else
             <ul class="space-y-3">

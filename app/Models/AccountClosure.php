@@ -7,8 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Permintaan penutupan rekening karena kelulusan. Pencairan saldo dilakukan Teller
- * di loket, lalu Administrator menyetujui atau menolaknya.
+ * Catatan penutupan rekening karena kelulusan yang diselesaikan Teller di loket.
  *
  * @property int $id
  * @property int $account_id
@@ -31,6 +30,8 @@ class AccountClosure extends Model
     public const STATUS_APPROVED = 'approved';
 
     public const STATUS_REJECTED = 'rejected';
+
+    public const STATUS_COMPLETED = 'completed';
 
     protected $table = 'account_closures';
 
@@ -95,6 +96,7 @@ class AccountClosure extends Model
             self::STATUS_PENDING => 'Menunggu',
             self::STATUS_APPROVED => 'Disetujui',
             self::STATUS_REJECTED => 'Ditolak',
+            self::STATUS_COMPLETED => 'Selesai',
             default => ucfirst($this->status),
         };
     }

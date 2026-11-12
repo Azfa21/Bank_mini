@@ -32,13 +32,27 @@
 
     <x-data-table :headers="[['label' => 'NIS'], ['label' => 'Nama'], ['label' => 'Kelas'], ['label' => 'Angkatan keluar'], ['label' => 'Aksi', 'align' => 'right']]">
         @forelse ($members as $member)
+            @php
+                $deleteConfirmation = "Hapus anggota {$member->full_name} (NIS {$member->nis})? Tindakan ini tidak dapat dibatalkan.";
+            @endphp
             <tr class="hover:bg-stone-50">
                 <td class="px-5 py-3 font-mono text-xs">{{ $member->nis }}</td>
                 <td class="px-5 py-3">{{ $member->full_name }}</td>
                 <td class="px-5 py-3 text-stone-500">{{ $member->class_name ?? '-' }}</td>
                 <td class="px-5 py-3 text-stone-500">{{ $member->graduation_year ?? '-' }}</td>
                 <td class="px-5 py-3 text-right">
-                    <a href="{{ route('admin.members.edit', $member) }}" class="text-brand-900 hover:text-brand-800 text-xs">Ubah</a>
+                    <div class="flex items-center justify-end gap-3">
+                        <a href="{{ route('admin.members.edit', $member) }}" class="inline-flex min-h-[44px] items-center text-brand-900 hover:text-brand-800 text-xs">Ubah</a>
+                        <form method="POST" action="{{ route('admin.members.destroy', $member) }}" class="inline" data-confirm="{{ $deleteConfirmation }}">
+                            @csrf
+                            @method('DELETE')
+                            <input type="hidden" name="return_to_member_data" value="1">
+                            @if (request()->filled('search'))
+                                <input type="hidden" name="search" value="{{ request('search') }}">
+                            @endif
+                            <button type="submit" aria-label="Hapus anggota {{ $member->full_name }} (NIS {{ $member->nis }})" class="inline-flex min-h-[44px] items-center text-red-800 hover:text-red-900 text-xs font-semibold underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-800">Hapus</button>
+                        </form>
+                    </div>
                 </td>
             </tr>
         @empty

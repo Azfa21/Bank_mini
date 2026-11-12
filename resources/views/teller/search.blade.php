@@ -24,7 +24,6 @@
                     <x-input-label for="q">Nomor rekening, NIS, atau nama</x-input-label>
                     <x-input id="q" name="q" :value="request('q')" placeholder="Contoh: Ani Wijaya atau 1026270001" autofocus autocomplete="off"
                         aria-describedby="q-help" />
-                    <p id="q-help" class="text-[13px] text-stone-600 mt-1.5">Kalau hasil lebih dari satu, pilih nama yang tepat di daftar.</p>
                 </div>
                 <x-primary-button class="w-full">
                     Cari penabung

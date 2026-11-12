@@ -33,7 +33,8 @@
 
             <div>
                 <x-input-label for="nis">NIS (opsional, dibuat otomatis bila kosong)</x-input-label>
-                <x-input id="nis" name="nis" :value="old('nis')" placeholder="Contoh: 20260001" />
+                <x-input id="nis" name="nis" :value="old('nis')" inputmode="numeric" maxlength="5" pattern="[0-9]{1,5}" aria-describedby="nis-help" placeholder="Contoh: 12345" />
+                <p id="nis-help" class="text-[13px] text-stone-600 mt-1.5">Isi maksimal 5 digit angka.</p>
                 <x-input-error :message="$errors->first('nis')" />
             </div>
 

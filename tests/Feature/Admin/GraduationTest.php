@@ -137,7 +137,7 @@ class GraduationTest extends TellerTestCase
         ]);
     }
 
-    public function test_not_graduated_with_pending_closure_reverses_payout_and_keeps_account_active(): void
+    public function test_not_graduated_cannot_undo_teller_completed_graduation(): void
     {
         [$member, $saver, $account] = $this->saverWithAccount('2026003', 'Citra Saldo', 25000);
 
@@ -149,20 +149,21 @@ class GraduationTest extends TellerTestCase
         $this->actingAs($this->admin, 'web')
             ->post(route('admin.graduations.not-graduate', $member), ['graduation_year' => '2026'])
             ->assertRedirect(route('admin.graduations.index', ['year' => '2026']))
-            ->assertSessionHas('success');
+            ->assertSessionHas('error');
 
-        $this->assertDatabaseHas('account_closures', ['id' => $closure->id, 'status' => 'rejected']);
-        $this->assertDatabaseHas('savers', ['id' => $saver->id, 'status' => 'active']);
-        $this->assertSame(25000, $account->refresh()->balance);
-        $this->assertDatabaseHas('transactions', [
+        $this->assertDatabaseHas('account_closures', ['id' => $closure->id, 'status' => 'completed']);
+        $this->assertDatabaseHas('savers', ['id' => $saver->id, 'status' => 'graduated']);
+        $this->assertSame(10000, $account->refresh()->balance);
+        $this->assertDatabaseHas('accounts', ['id' => $account->id, 'status' => 'closed']);
+        $this->assertDatabaseMissing('transactions', [
             'account_id' => $account->id,
             'type' => 'reversal',
         ]);
 
         $member->refresh();
 
-        $this->assertNull($member->graduated_at);
-        $this->assertSame('2027', $member->graduation_year);
+        $this->assertNotNull($member->graduated_at);
+        $this->assertSame('2026', $member->graduation_year);
     }
 
     public function test_member_marked_not_graduated_is_skipped_by_batch(): void

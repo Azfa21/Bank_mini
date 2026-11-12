@@ -43,7 +43,7 @@
                 </div>
                 <dl class="divide-y divide-stone-100 text-sm">
                     <div class="flex justify-between gap-4 px-5 py-3">
-                        <dt class="text-stone-600">Saldo awal (laporan disetujui sebelumnya)</dt>
+                        <dt class="text-stone-600">Saldo awal</dt>
                         <dd class="tnum font-medium text-stone-900">Rp {{ number_format($recap['opening_balance'], 0, ',', '.') }}</dd>
                     </div>
                     <div class="flex justify-between gap-4 px-5 py-3">
@@ -62,7 +62,6 @@
 
                 <div class="border-t border-stone-100 px-5 py-5">
                     <h3 class="text-[15px] font-bold text-stone-900">Kirim laporan harian</h3>
-                    <p class="text-[13px] text-stone-600 mt-1 mb-3">Saldo laporan dihitung otomatis dari transaksi dan kas yang diterima. Administrator memvalidasi sebelum kas dipindah ke kas utama.</p>
                     <form method="POST" action="{{ route('teller.closing.store') }}" class="space-y-4" id="closing-form">
                         @csrf
                         <input type="hidden" name="report_date" value="{{ $date }}">

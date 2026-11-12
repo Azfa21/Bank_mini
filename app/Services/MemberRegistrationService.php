@@ -4,9 +4,12 @@ namespace App\Services;
 
 use App\Models\Member;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class MemberRegistrationService
 {
+    private const MAX_NIS_NUMBER = 99999;
+
     public function __construct(
         protected SequenceService $sequences,
     ) {}
@@ -20,10 +23,16 @@ class MemberRegistrationService
             $nis = isset($data['nis']) ? trim((string) $data['nis']) : '';
 
             if ($nis === '') {
-                $year = now()->format('Y');
-
                 do {
-                    $candidate = sprintf('%s%04d', $year, $this->sequences->next("NIS-{$year}"));
+                    $number = $this->sequences->next('NIS-5');
+
+                    if ($number > self::MAX_NIS_NUMBER) {
+                        throw ValidationException::withMessages([
+                            'nis' => 'Tidak ada nomor NIS otomatis yang tersedia dalam batas 5 digit.',
+                        ]);
+                    }
+
+                    $candidate = sprintf('%05d', $number);
                 } while (Member::where('nis', $candidate)->exists());
 
                 $nis = $candidate;

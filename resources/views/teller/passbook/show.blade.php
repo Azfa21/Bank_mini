@@ -7,7 +7,7 @@
     <div class="mb-6 flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between no-print">
         <div>
             <h1 class="text-xl font-semibold text-stone-900">Buku Tabungan Fisik</h1>
-            <p class="text-sm text-stone-500 mt-1">Pilih baris awal cetak agar tidak menimpa baris sebelumnya di buku tabungan.</p>
+            <p class="text-sm text-stone-600 mt-1">Riwayat rekening ini mencakup transfer masuk dan keluar beserta rekening lawannya.</p>
         </div>
         <a href="{{ route('teller.members.show', $account) }}" class="text-sm text-brand-900 hover:text-brand-800">&larr; Kembali ke profil</a>
     </div>
@@ -43,13 +43,14 @@
         </div>
 
         <div class="lg:col-span-2">
-            <div class="bg-white rounded-xl border border-stone-200 overflow-x-auto">
-                <table class="w-full text-sm">
+            <div class="bg-white rounded-xl border border-stone-200 overflow-x-auto" role="region" aria-label="Riwayat transaksi rekening" tabindex="0">
+                <table class="w-full min-w-[720px] text-sm">
+                    <caption class="sr-only">Riwayat transaksi rekening {{ $account->account_number }}</caption>
                     <thead class="bg-stone-100 text-left">
                         <tr>
                             <th class="px-5 py-3">#</th>
                             <th class="px-5 py-3">Tanggal</th>
-                            <th class="px-5 py-3">Jenis</th>
+                            <th class="px-5 py-3">Transaksi dan pihak terkait</th>
                             <th class="px-5 py-3">Debit (Masuk)</th>
                             <th class="px-5 py-3">Kredit (Keluar)</th>
                             <th class="px-5 py-3 text-right">Saldo</th>
@@ -57,25 +58,44 @@
                     </thead>
                     <tbody class="divide-y divide-stone-100">
                         @forelse ($transactions as $index => $transaction)
+                            @php
+                                $counterparty = $transaction->counterpartyAccountFor($account->id);
+                                $isCredit = $transaction->isCreditFor($account->id);
+                                $notes = $transaction->displayNotes();
+                            @endphp
                             <tr class="hover:bg-stone-50">
                                 <td class="px-5 py-3 text-stone-500">{{ $transactions->firstItem() + $index }}</td>
                                 <td class="px-5 py-3">{{ $transaction->transaction_at?->format('d/m/Y') }}</td>
-                                <td class="px-5 py-3">
-                                    <span class="text-xs px-2 py-1 rounded-full {{ $transaction->isCreditFor($account->id) ? 'bg-olive-100 text-olive-700' : 'bg-red-100 text-red-700' }}">
-                                        {{ $transaction->typeLabel() }}
-                                    </span>
+                                <td class="min-w-[17rem] px-5 py-3">
+                                    <a href="{{ route('teller.passbook.transactions.show', [$account, $transaction]) }}" class="inline-flex min-h-[44px] flex-col justify-center rounded-md text-left hover:underline focus-visible:underline">
+                                        <span class="font-semibold {{ $isCredit ? 'text-olive-700' : 'text-red-800' }}">
+                                            {{ $transaction->directionLabelFor($account->id) }}
+                                        </span>
+                                        @if ($counterparty)
+                                            <span class="text-xs text-stone-700">
+                                                {{ $isCredit ? 'Dari' : 'Ke' }} {{ $counterparty->saver?->full_name ?? 'Penabung' }} · Rek. {{ $counterparty->account_number }}
+                                            </span>
+                                        @endif
+                                        <span class="text-xs text-stone-600">No. struk {{ $transaction->receipt_number }}</span>
+                                        @if ($notes)
+                                            <span class="max-w-[20rem] break-words text-xs text-stone-600">Keterangan: {{ $notes }}</span>
+                                        @endif
+                                        @if ($transaction->isReversed())
+                                            <span class="text-xs font-medium text-red-800">Dikoreksi</span>
+                                        @endif
+                                    </a>
                                 </td>
                                 <td class="px-5 py-3 font-mono text-olive-700">
-                                    @if ($transaction->isCreditFor($account->id))
+                                    @if ($isCredit)
                                         Rp {{ number_format($transaction->amount, 0, ',', '.') }}
                                     @endif
                                 </td>
                                 <td class="px-5 py-3 font-mono text-red-700">
-                                    @if (! $transaction->isCreditFor($account->id))
+                                    @if (! $isCredit)
                                         Rp {{ number_format($transaction->amount, 0, ',', '.') }}
                                     @endif
                                 </td>
-                                <td class="px-5 py-3 text-right font-mono">Rp {{ number_format($transaction->balance_after, 0, ',', '.') }}</td>
+                                <td class="px-5 py-3 text-right font-mono">Rp {{ number_format($transaction->account_balance_after, 0, ',', '.') }}</td>
                             </tr>
                         @empty
                             <tr>

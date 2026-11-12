@@ -9,13 +9,12 @@ use App\Models\Transaction;
 use Tests\Feature\Teller\TellerTestCase;
 
 /**
- * Penutupan rekening alumni: Teller mencairkan saldo di atas saldo mengendap di loket
- * (saldo mengendap tetap tersimpan), Administrator menyetujui (rekening ditutup, penabung
- * jadi alumni) atau menolak (pencairan dibatalkan dan saldo utuh kembali).
+ * Teller mencairkan saldo di atas saldo mengendap lalu langsung menutup rekening dan
+ * mengarsipkan penabung sebagai alumni.
  */
 class AccountClosureTest extends TellerTestCase
 {
-    public function test_teller_can_request_closure_and_payout_keeps_minimum_balance(): void
+    public function test_teller_closure_pays_out_and_keeps_minimum_balance(): void
     {
         $this->actingAsTeller()
             ->post(route('teller.accounts.closure.store', $this->account), [
@@ -27,7 +26,7 @@ class AccountClosureTest extends TellerTestCase
 
         $this->assertDatabaseHas('account_closures', [
             'account_id' => $this->account->id,
-            'status' => 'pending',
+            'status' => 'completed',
             'payout_amount' => 15000,
         ]);
 
@@ -55,7 +54,7 @@ class AccountClosureTest extends TellerTestCase
         $this->assertSame(20000, $this->account->refresh()->balance);
         $this->assertDatabaseHas('account_closures', [
             'account_id' => $this->account->id,
-            'status' => 'pending',
+            'status' => 'completed',
             'payout_amount' => 5000,
         ]);
     }
@@ -71,7 +70,7 @@ class AccountClosureTest extends TellerTestCase
         $this->assertSame(25000, $this->account->refresh()->balance);
     }
 
-    public function test_pending_closure_blocks_new_transactions(): void
+    public function test_completed_closure_blocks_new_transactions(): void
     {
         $this->actingAsTeller()
             ->post(route('teller.accounts.closure.store', $this->account), ['pin' => '123456']);
@@ -88,7 +87,7 @@ class AccountClosureTest extends TellerTestCase
         $this->assertSame(1, Transaction::count());
     }
 
-    public function test_admin_approval_closes_account_and_graduates_saver(): void
+    public function test_teller_closure_closes_account_and_graduates_saver(): void
     {
         $member = $this->createMemberFor($this->nasabah->student_number);
 
@@ -101,13 +100,10 @@ class AccountClosureTest extends TellerTestCase
         ]);
 
         $this->actingAsTeller()
-            ->post(route('teller.accounts.closure.store', $this->account), ['pin' => '123456']);
+            ->post(route('teller.accounts.closure.store', $this->account), ['pin' => '123456'])
+            ->assertSessionHas('success', fn (string $message) => str_contains($message, 'tercatat sebagai alumni'));
 
         $closure = AccountClosure::firstOrFail();
-
-        $this->actingAs($this->admin, 'web')
-            ->post(route('admin.graduations.closures.approve', $closure), ['decision_notes' => 'Data sesuai'])
-            ->assertRedirect(route('admin.graduations.index', ['year' => '2026']));
 
         $this->assertDatabaseHas('accounts', ['id' => $this->account->id, 'status' => 'closed']);
         $this->assertNotNull($this->account->refresh()->closed_at);
@@ -118,15 +114,15 @@ class AccountClosureTest extends TellerTestCase
 
         $this->assertDatabaseHas('account_closures', [
             'id' => $closure->id,
-            'status' => 'approved',
-            'decided_by' => $this->admin->id,
+            'status' => 'completed',
+            'decided_by' => $this->teller->id,
         ]);
 
         // Sesi aplikasi nasabah ikut diputus.
         $this->assertDatabaseMissing('mobile_tokens', ['id' => $token->id]);
     }
 
-    public function test_admin_rejection_returns_balance_and_keeps_saver_active(): void
+    public function test_admin_cannot_reject_a_teller_completed_closure(): void
     {
         $this->actingAsTeller()
             ->post(route('teller.accounts.closure.store', $this->account), ['pin' => '123456']);
@@ -135,12 +131,13 @@ class AccountClosureTest extends TellerTestCase
 
         $this->actingAs($this->admin, 'web')
             ->post(route('admin.graduations.closures.reject', $closure), ['rejection_reason' => 'Siswa belum lulus'])
-            ->assertRedirect(route('admin.graduations.index'));
+            ->assertSessionHas('error');
 
-        $this->assertDatabaseHas('account_closures', ['id' => $closure->id, 'status' => 'rejected']);
-        $this->assertSame(25000, $this->account->refresh()->balance);
-        $this->assertDatabaseHas('savers', ['id' => $this->nasabah->id, 'status' => 'active']);
-        $this->assertDatabaseHas('transactions', [
+        $this->assertDatabaseHas('account_closures', ['id' => $closure->id, 'status' => 'completed']);
+        $this->assertSame(10000, $this->account->refresh()->balance);
+        $this->assertDatabaseHas('accounts', ['id' => $this->account->id, 'status' => 'closed']);
+        $this->assertDatabaseHas('savers', ['id' => $this->nasabah->id, 'status' => 'graduated']);
+        $this->assertDatabaseMissing('transactions', [
             'account_id' => $this->account->id,
             'type' => 'reversal',
         ]);
@@ -169,7 +166,7 @@ class AccountClosureTest extends TellerTestCase
         $this->actingAsTeller()->getJson('/api/admin/graduations')->assertForbidden();
     }
 
-    public function test_zero_balance_closure_skips_payout_and_can_be_approved(): void
+    public function test_zero_balance_closure_completes_without_payout(): void
     {
         $this->account->update(['balance' => 0]);
 
@@ -179,22 +176,16 @@ class AccountClosureTest extends TellerTestCase
 
         $this->assertDatabaseHas('account_closures', [
             'account_id' => $this->account->id,
-            'status' => 'pending',
+            'status' => 'completed',
             'payout_amount' => 0,
         ]);
         $this->assertSame(0, Transaction::count());
-
-        $closure = AccountClosure::firstOrFail();
-
-        $this->actingAs($this->admin, 'web')
-            ->post(route('admin.graduations.closures.approve', $closure))
-            ->assertRedirect(route('admin.graduations.index'));
 
         $this->assertDatabaseHas('accounts', ['id' => $this->account->id, 'status' => 'closed']);
         $this->assertDatabaseHas('savers', ['id' => $this->nasabah->id, 'status' => 'graduated']);
     }
 
-    public function test_closure_with_only_minimum_balance_skips_payout_and_can_be_approved(): void
+    public function test_closure_with_only_minimum_balance_completes_without_payout(): void
     {
         $this->account->update(['balance' => 10000]);
 
@@ -205,17 +196,11 @@ class AccountClosureTest extends TellerTestCase
         // Saldo sudah habis terisi saldo mengendap, jadi tidak ada yang dicairkan.
         $this->assertDatabaseHas('account_closures', [
             'account_id' => $this->account->id,
-            'status' => 'pending',
+            'status' => 'completed',
             'payout_amount' => 0,
         ]);
         $this->assertSame(10000, $this->account->refresh()->balance);
         $this->assertSame(0, Transaction::count());
-
-        $closure = AccountClosure::firstOrFail();
-
-        $this->actingAs($this->admin, 'web')
-            ->post(route('admin.graduations.closures.approve', $closure))
-            ->assertRedirect(route('admin.graduations.index'));
 
         $this->assertDatabaseHas('accounts', ['id' => $this->account->id, 'status' => 'closed']);
     }
@@ -233,7 +218,7 @@ class AccountClosureTest extends TellerTestCase
             ->assertStatus(404);
     }
 
-    public function test_graduation_page_shows_pending_closure_for_admin(): void
+    public function test_graduation_page_shows_teller_closed_student_as_alumni(): void
     {
         $this->actingAsTeller()
             ->get(route('teller.accounts.closure.create', $this->account))
@@ -249,11 +234,12 @@ class AccountClosureTest extends TellerTestCase
             ->get(route('admin.graduations.index', ['year' => '2026']))
             ->assertOk()
             ->assertSee($this->nasabah->full_name)
-            ->assertSee('Menunggu keputusan')
-            ->assertSee('Cair Rp 15.000');
+            ->assertSee('Alumni')
+            ->assertDontSee('Setujui')
+            ->assertDontSee('Tidak lulus');
     }
 
-    public function test_closure_without_cohort_is_decided_from_graduation_page(): void
+    public function test_closure_without_cohort_is_completed_without_graduation_page_decision(): void
     {
         $this->actingAsTeller()
             ->post(route('teller.accounts.closure.store', $this->account), ['pin' => '123456']);
@@ -263,14 +249,11 @@ class AccountClosureTest extends TellerTestCase
         $this->actingAs($this->admin, 'web')
             ->get(route('admin.graduations.index'))
             ->assertOk()
-            ->assertSee('Penutupan menunggu keputusan tanpa angkatan')
-            ->assertSee($this->nasabah->full_name);
-
-        $this->actingAs($this->admin, 'web')
-            ->post(route('admin.graduations.closures.approve', $closure))
-            ->assertRedirect(route('admin.graduations.index'));
+            ->assertDontSee('Penutupan menunggu keputusan tanpa angkatan');
 
         $this->assertDatabaseHas('accounts', ['id' => $this->account->id, 'status' => 'closed']);
+        $this->assertDatabaseHas('savers', ['id' => $this->nasabah->id, 'status' => 'graduated']);
+        $this->assertDatabaseHas('account_closures', ['id' => $closure->id, 'status' => 'completed']);
     }
 
     private function createMemberFor(string $nis): Member

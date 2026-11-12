@@ -4,7 +4,7 @@
             <x-input-label for="status">Status</x-input-label>
             <x-select id="status" name="status">
                 <option value="">Semua status</option>
-                @foreach (['draft' => 'Draf', 'submitted' => 'Menunggu validasi', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'] as $value => $label)
+                @foreach (['submitted' => 'Menunggu validasi', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'] as $value => $label)
                     <option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>
                 @endforeach
             </x-select>
@@ -16,6 +16,9 @@
         <x-primary-button>
             Tampilkan laporan       
         </x-primary-button>
+        <button type="submit" formaction="{{ route('admin.reports.daily.print') }}" formtarget="_blank" class="inline-flex items-center justify-center min-h-[44px] px-4 text-sm font-semibold text-white bg-brand-800 rounded-xl hover:bg-brand-900">
+            {{ request('report_date') ? 'Cetak laporan' : 'Cetak laporan hari ini' }}
+        </button>
     </form>
 
     <x-data-table caption="Daftar laporan harian teller" :headers="[['label' => 'Nomor laporan'], ['label' => 'Teller'], ['label' => 'Tanggal'], ['label' => 'Saldo sistem', 'align' => 'right'], ['label' => 'Status'], ['label' => 'Tindakan', 'align' => 'right']]">

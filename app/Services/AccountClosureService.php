@@ -20,12 +20,8 @@ class AccountClosureService
         protected DailyReportService $dailyReports,
     ) {}
 
-    /**
-     * Teller mencairkan saldo di atas saldo mengendap di loket, sisa saldo
-     * mengendap tetap tersimpan. Persetujuan Administrator yang menjadikan
-     * penabung sebagai alumni.
-     */
-    public function request(Account $account, User $teller, string $pin, ?string $notes): AccountClosure
+    /** Teller mencairkan saldo di atas saldo mengendap lalu menutup rekening dan mengarsipkan penabung. */
+    public function close(Account $account, User $teller, string $pin, ?string $notes): AccountClosure
     {
         $saver = $account->saver()->first();
 
@@ -37,14 +33,28 @@ class AccountClosureService
 
         return DB::transaction(function () use ($account, $saver, $teller, $notes) {
             $this->dailyReports->lockTellerForCash($teller->id);
+            $member = $saver->member_nis !== null
+                ? Member::query()->lockForUpdate()->find($saver->member_nis)
+                : null;
+
+            $lockedSaver = Saver::query()->withTrashed()->lockForUpdate()->findOrFail($saver->id);
+
+            if ($lockedSaver->member_nis !== $saver->member_nis) {
+                throw new TransactionValidationException('Data siswa berubah. Muat ulang lalu coba lagi.');
+            }
+
             $locked = Account::query()->lockForUpdate()->findOrFail($account->id);
+
+            if ((int) $locked->saver_id !== $lockedSaver->id) {
+                throw new TransactionValidationException('Data rekening berubah. Muat ulang lalu coba lagi.');
+            }
 
             if ($locked->status !== 'active') {
                 throw new TransactionValidationException('Rekening sudah tidak aktif.');
             }
 
             if ($locked->hasPendingClosure()) {
-                throw new TransactionValidationException('Sudah ada permintaan penutupan yang menunggu persetujuan.');
+                throw new TransactionValidationException('Sudah ada proses penutupan rekening yang belum selesai.');
             }
 
             $payout = $this->transactions->withdrawClosurePayout(
@@ -54,20 +64,39 @@ class AccountClosureService
             );
 
             $payoutAmount = $payout->amount ?? 0;
+            $closedAt = now();
+
+            $locked->update([
+                'status' => 'closed',
+                'closed_at' => $closedAt,
+            ]);
+
+            $lockedSaver->update([
+                'status' => Saver::STATUS_GRADUATED,
+                'graduated_at' => $closedAt,
+            ]);
+
+            if ($member !== null) {
+                $member->update(['graduated_at' => $closedAt]);
+            }
+
+            MobileToken::query()->where('saver_id', $lockedSaver->id)->delete();
 
             $closure = AccountClosure::create([
                 'account_id' => $locked->id,
-                'saver_id' => $saver->id,
+                'saver_id' => $lockedSaver->id,
                 'requested_by' => $teller->id,
                 'payout_transaction_id' => $payout?->id,
                 'payout_amount' => $payoutAmount,
-                'status' => AccountClosure::STATUS_PENDING,
+                'status' => AccountClosure::STATUS_COMPLETED,
+                'decided_by' => $teller->id,
+                'decided_at' => $closedAt,
                 'notes' => $notes,
             ]);
 
-            AuditLogService::record('account_closure_requested', 'account_closure', $closure->id, [
+            AuditLogService::record('account_closure_completed', 'account_closure', $closure->id, [
                 'account_number' => $locked->account_number,
-                'saver_name' => $saver->full_name,
+                'saver_name' => $lockedSaver->full_name,
                 'payout_amount' => $payoutAmount,
             ], $teller->id);
 

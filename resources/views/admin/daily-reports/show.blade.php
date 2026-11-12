@@ -126,7 +126,7 @@
 
         <div class="lg:col-span-2 space-y-4 sm:space-y-5">
             <section aria-label="Daftar transaksi laporan">
-                <x-data-table caption="Transaksi pada laporan {{ $report->report_number }}" :headers="[['label' => 'Nomor transaksi'], ['label' => 'Waktu'], ['label' => 'Jenis'], ['label' => 'Nominal', 'align' => 'right'], ['label' => 'Koreksi', 'align' => 'right']]">
+                <x-data-table caption="Transaksi pada laporan {{ $report->report_number }}" :headers="[['label' => 'Nomor transaksi'], ['label' => 'Waktu'], ['label' => 'Jenis'], ['label' => 'Nominal', 'align' => 'right']]">
                         @forelse ($transactions as $transaction)
                             @php
                                 $typeLabel = match ($transaction->type) {
@@ -138,9 +138,6 @@
                                 };
                                 $isCredit = $transaction->type === 'deposit'
                                     || ($transaction->type === 'reversal' && $transaction->reversalOf?->type === 'withdrawal');
-                                $canReverse = $report->status !== 'approved'
-                                    && $transaction->status === 'success'
-                                    && $transaction->type !== 'reversal';
                             @endphp
                             <tr class="hover:bg-stone-50">
                                 <td class="px-5 py-3 tnum">
@@ -156,22 +153,10 @@
                                 <td class="px-5 py-3 text-right tnum font-semibold {{ $isCredit ? 'text-brand-900' : 'text-red-800' }}">
                                     {{ $isCredit ? '+' : '−' }} Rp {{ number_format($transaction->amount, 0, ',', '.') }}
                                 </td>
-                                <td class="px-5 py-3 text-right">
-                                    @if ($canReverse)
-                                        <form method="POST" action="{{ route('admin.transactions.reverse', $transaction) }}"
-                                            data-reversal="{{ $transaction->receipt_number }}">
-                                            @csrf
-                                            <input type="hidden" name="reason" value="">
-                                            <button type="submit" class="inline-flex items-center justify-center min-h-[44px] px-3 text-sm font-semibold text-red-800 hover:underline">Koreksi</button>
-                                        </form>
-                                    @else
-                                        <span class="text-sm text-stone-600">Tidak bisa</span>
-                                    @endif
-                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="px-5 py-8 text-center text-sm text-stone-600">Tidak ada transaksi pada laporan ini.</td>
+                                <td colspan="4" class="px-5 py-8 text-center text-sm text-stone-600">Tidak ada transaksi pada laporan ini.</td>
                             </tr>
                         @endforelse
                 </x-data-table>

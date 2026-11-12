@@ -135,6 +135,51 @@ class Transaction extends Model
         };
     }
 
+    public function directionLabelFor(int $accountId): string
+    {
+        if ($this->type === 'transfer') {
+            return 'Transfer '.($this->isCreditFor($accountId) ? 'masuk' : 'keluar');
+        }
+
+        if ($this->type === 'reversal' && $this->reversalOf?->type === 'transfer') {
+            return 'Koreksi transfer '.($this->isCreditFor($accountId) ? 'masuk' : 'keluar');
+        }
+
+        return $this->typeLabel();
+    }
+
+    public function isTransferMovement(): bool
+    {
+        return $this->type === 'transfer'
+            || ($this->type === 'reversal' && $this->reversalOf?->type === 'transfer');
+    }
+
+    public function counterpartyAccountFor(int $accountId): ?Account
+    {
+        if (! $this->isTransferMovement()) {
+            return null;
+        }
+
+        return $this->account_id === $accountId ? $this->recipientAccount : $this->account;
+    }
+
+    public function displayNotes(): ?string
+    {
+        if ($this->notes === null || trim($this->notes) === '') {
+            return null;
+        }
+
+        if (
+            $this->type === 'transfer'
+            && $this->recipientAccount !== null
+            && $this->notes === 'Transfer ke Rek. '.$this->recipientAccount->account_number
+        ) {
+            return null;
+        }
+
+        return $this->notes;
+    }
+
     /**
      * Status transaksi dalam Bahasa Indonesia untuk layar staf. Sebelumnya struk
      * menampilkan nilai mentah ("SUCCESS"/"success") di dua tempat berbeda.

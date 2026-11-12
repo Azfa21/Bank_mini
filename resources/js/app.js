@@ -230,26 +230,6 @@ function bindConfirmForms() {
     });
 }
 
-function bindReversalForms() {
-    document.querySelectorAll('form[data-reversal]').forEach(function (form) {
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-            var receipt = form.getAttribute('data-reversal') || 'transaksi ini';
-            var reasonInput = form.querySelector('input[name="reason"]');
-            var r = window.prompt('Alasan koreksi untuk ' + receipt + ' (min 5 huruf):', 'Salah input transaksi');
-            if (r === null || r.trim().length < 5) return;
-            if (!window.confirm('Koreksi ' + receipt + '? Saldo akan dipulihkan.')) return;
-            if (reasonInput) reasonInput.value = r.trim();
-            var submit = form.querySelector('[type="submit"]');
-            if (submit) {
-                submit.disabled = true;
-                submit.textContent = 'Memproses koreksi...';
-            }
-            form.submit();
-        });
-    });
-}
-
 function bindDepositPage() {
     var slip = document.getElementById('slip_amount');
     if (!slip) return;
@@ -380,7 +360,6 @@ document.addEventListener('DOMContentLoaded', function () {
     // sebelum dialog muncul, lalu bindConfirmForms mengaktifkan lagi saat pengguna batal.
     bindDisableOnSubmit();
     bindConfirmForms();
-    bindReversalForms();
     bindDepositPage();
     bindWithdrawPage();
     bindTransferPage();

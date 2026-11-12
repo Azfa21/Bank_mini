@@ -108,6 +108,7 @@ Route::middleware(['role:admin'])->prefix('admin')->as('admin.')->group(function
     Route::post('cash-requests/{cashRequest}/reject', [AdminCashRequestController::class, 'reject'])->name('cash-requests.reject');
 
     Route::get('reports', [ReportsController::class, 'index'])->name('reports.index');
+    Route::get('reports/daily/print', [DailyReportController::class, 'print'])->name('reports.daily.print');
     Route::get('reports/monthly', [MonthlyReportController::class, 'index'])->name('reports.monthly');
     Route::get('reports/monthly/print', [MonthlyReportController::class, 'print'])->name('reports.monthly.print');
     Route::get('reports/general-ledger', [AccountingReportController::class, 'generalLedger'])->name('reports.general-ledger');
@@ -160,6 +161,7 @@ Route::middleware(['role:teller'])->prefix('teller')->as('teller.')->group(funct
 
     Route::get('/passbook/{account}', [PassbookController::class, 'show'])->name('passbook.show');
     Route::get('/passbook/{account}/print', [PassbookController::class, 'print'])->name('passbook.print');
+    Route::get('/passbook/{account}/transactions/{transaction}', [PassbookController::class, 'transactionDetail'])->name('passbook.transactions.show');
 
     Route::get('/accounts/{account}/closure', [TellerAccountClosureController::class, 'create'])->name('accounts.closure.create');
     Route::post('/accounts/{account}/closure', [TellerAccountClosureController::class, 'store'])->name('accounts.closure.store');

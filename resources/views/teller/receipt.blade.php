@@ -12,6 +12,7 @@
         'reversal' => 'Koreksi (Jurnal Pembalik)',
         default => ucfirst($transaction->type),
     };
+    $isTransfer = $transaction->isTransferMovement();
     $isCredit = $transaction->type === 'deposit'
         || ($transaction->type === 'reversal' && $transaction->reversalOf?->type === 'withdrawal');
 @endphp
@@ -24,7 +25,7 @@
         <div>
             <p class="text-xs font-semibold text-brand-900">TRANSAKSI TERSIMPAN</p>
             <h1 class="text-2xl font-bold text-stone-900 mt-1">Struk {{ $transaction->receipt_number }}</h1>
-            <p class="text-sm text-stone-600 mt-1">Status final dan terkunci. Serahkan struk ke penabung.</p>
+            <p class="text-sm text-stone-600 mt-1">Serahkan struk ke penabung.</p>
         </div>
         <div class="flex flex-wrap gap-2.5 print:hidden">
             <button type="button" data-print class="inline-flex items-center justify-center min-h-[48px] px-5 text-[15px] font-semibold text-white bg-brand-800 rounded-xl hover:bg-brand-900 transition-colors">
@@ -84,11 +85,11 @@
                 </div>
             @endif
             <div class="flex justify-between gap-3">
-                <dt class="text-stone-600">No. rekening</dt>
+                <dt class="text-stone-600">{{ $isTransfer ? 'Rekening pengirim' : 'No. rekening' }}</dt>
                 <dd class="tnum text-right">{{ $transaction->account->account_number }}</dd>
             </div>
             <div class="flex justify-between gap-3">
-                <dt class="text-stone-600">Penabung</dt>
+                <dt class="text-stone-600">{{ $isTransfer ? 'Pengirim' : 'Penabung' }}</dt>
                 <dd class="text-right font-medium">{{ $transaction->account->saver->full_name }}</dd>
             </div>
             <div class="flex justify-between gap-3">
@@ -109,6 +110,12 @@
                 <dt class="text-stone-600">No. slip</dt>
                 <dd class="tnum text-right">{{ $transaction->slip_number ?? 'Belum ada' }}</dd>
             </div>
+            @if ($transaction->displayNotes())
+                <div class="flex justify-between gap-3">
+                    <dt class="text-stone-600">Keterangan</dt>
+                    <dd class="max-w-[65%] break-words text-right">{{ $transaction->displayNotes() }}</dd>
+                </div>
+            @endif
             <div class="flex justify-between gap-3">
                 <dt class="text-stone-600">Teller</dt>
                 <dd class="text-right">{{ $transaction->teller->full_name }}</dd>

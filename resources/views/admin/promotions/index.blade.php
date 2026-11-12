@@ -21,16 +21,6 @@
         ]);
     @endphp
 
-    @if ($finalYearParts !== [])
-        <div class="mb-4 p-4 bg-white border border-stone-200 rounded-2xl text-sm text-stone-700 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 sm:justify-between">
-            <p>
-                {{ implode(' dan ', $finalYearParts) }} kelas XII tidak ikut dinaikkan.
-                Kelas XII diselesaikan melalui bagian Kelulusan pada halaman ini.
-            </p>
-            <a href="{{ route('admin.student-lifecycle.index', ['section' => 'graduations']) }}" class="inline-flex items-center min-h-[44px] text-sm font-semibold text-brand-900 hover:underline shrink-0">Buka kelulusan</a>
-        </div>
-    @endif
-
     @if ($groups->isEmpty())
         <div class="bg-white rounded-2xl border border-stone-200 p-6 text-sm text-stone-600">
             Belum ada data anggota atau penabung.

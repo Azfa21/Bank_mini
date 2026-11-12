@@ -8,7 +8,7 @@
         <div>
             <p class="text-xs font-semibold text-brand-900">HASIL PENCARIAN</p>
             <h1 class="text-2xl font-bold text-stone-900 mt-1">{{ $results->count() + $members->count() }} data cocok</h1>
-            <p class="text-sm text-stone-600 mt-1">Kata kunci "{{ $q }}". Pilih baris yang datanya sama dengan buku tabungan.</p>
+
         </div>
         <a href="{{ route('teller.members.search') }}" class="inline-flex items-center min-h-[44px] text-sm font-semibold text-brand-900 hover:underline">&larr; Ubah pencarian</a>
     </div>

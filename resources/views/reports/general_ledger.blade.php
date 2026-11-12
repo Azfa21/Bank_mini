@@ -32,15 +32,6 @@
 
     <form method="GET" action="{{ $indexRoute }}" class="mb-4 grid grid-cols-1 gap-2.5 rounded-2xl border border-stone-200 bg-white p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-3 xl:grid-cols-[minmax(13rem,1.15fr)_minmax(10rem,.85fr)_minmax(10rem,.85fr)_minmax(17rem,1.55fr)_8rem_9rem]">
         <div>
-            <x-input-label for="account_code">Akun kas</x-input-label>
-            <x-select id="account_code" name="account_code">
-                <option value="" @selected($accountCode === '')>Semua Akun Kas</option>
-                @foreach ($accounts as $code => $info)
-                    <option value="{{ $code }}" @selected((string) $accountCode === (string) $code)>{{ $info['name'] }}</option>
-                @endforeach
-            </x-select>
-        </div>
-        <div>
             <x-input-label for="date_from">Dari tanggal</x-input-label>
             <x-input id="date_from" name="date_from" type="date" :value="$dateFrom" />
         </div>
@@ -57,49 +48,14 @@
     </form>
 
     <section aria-label="Ringkasan saldo kas" class="mb-5 space-y-3">
-        <div class="min-w-0">
-            <div class="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <h2 class="text-lg font-semibold text-stone-900">Saldo akun kas</h2>
-            </div>
-
-            <x-data-table caption="Ringkasan saldo akun kas" :headers="[
-                ['label' => 'Nama akun'],
-                ['label' => 'Total debit', 'align' => 'right'],
-                ['label' => 'Total kredit', 'align' => 'right'],
-                ['label' => 'Saldo akhir', 'align' => 'right'],
-            ]">
-                @foreach ($summaryBalances as $code => $balance)
-                    @php
-                        $accountFilterQuery = array_filter([
-                            'date_from' => $dateFrom,
-                            'date_to' => $dateTo,
-                            'search' => $search,
-                        ], fn ($value) => $value !== null && $value !== '');
-                        $accountFilterQuery['account_code'] = $code;
-                        $accountUrl = $indexRoute.'?'.http_build_query($accountFilterQuery).'#mutasi';
-                        $isSelected = (string) $accountCode === (string) $code;
-                    @endphp
-                    <tr data-account-url="{{ $accountUrl }}" class="cursor-pointer transition-colors hover:bg-brand-50 {{ $isSelected ? 'bg-brand-50' : '' }}" @if ($isSelected) aria-current="true" @endif>
-                        <td class="px-4 py-3">
-                            <a href="{{ $accountUrl }}" class="font-medium text-brand-900 underline decoration-brand-300 underline-offset-2 hover:decoration-brand-800">{{ $balance['name'] }}</a>
-                        </td>
-                        <td class="px-4 py-3 text-right tnum">Rp {{ number_format($balance['total_debit'], 0, ',', '.') }}</td>
-                        <td class="px-4 py-3 text-right tnum">Rp {{ number_format($balance['total_credit'], 0, ',', '.') }}</td>
-                        <td class="px-4 py-3 text-right font-semibold tnum {{ $balance['ending_balance'] < 0 ? 'text-red-700' : 'text-stone-900' }}">Rp {{ number_format($balance['ending_balance'], 0, ',', '.') }}</td>
-                    </tr>
-                @endforeach
-
-            </x-data-table>
-        </div>
-
-        <dl aria-label="Total periode" class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-            <div class="ledger-rule rounded-xl border border-stone-200 bg-white px-4 py-3">
-                <dt class="text-xs font-medium text-stone-600">Total debit periode</dt>
-                <dd class="mt-1 text-lg font-bold text-stone-900 tnum">Rp {{ number_format($totalDebit, 0, ',', '.') }}</dd>
-            </div>
+        <dl aria-label="Ringkasan total kas" class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             <div class="ledger-rule rounded-xl border border-stone-200 bg-white px-4 py-3">
                 <dt class="text-xs font-medium text-stone-600">Total kredit periode</dt>
                 <dd class="mt-1 text-lg font-bold text-stone-900 tnum">Rp {{ number_format($totalCredit, 0, ',', '.') }}</dd>
+            </div>
+            <div class="ledger-rule rounded-xl border border-stone-200 bg-white px-4 py-3">
+                <dt class="text-xs font-medium text-stone-600">Total debit periode</dt>
+                <dd class="mt-1 text-lg font-bold text-stone-900 tnum">Rp {{ number_format($totalDebit, 0, ',', '.') }}</dd>
             </div>
             <div class="ledger-rule rounded-xl border border-stone-200 bg-white px-4 py-3">
                 <dt class="text-xs font-medium text-stone-600">Total saldo akhir kas · {{ $balanceDateLabel }}</dt>
@@ -155,15 +111,4 @@
         </div>
     </section>
 
-    @push('scripts')
-        <script>
-            document.addEventListener('click', (event) => {
-                const row = event.target.closest('tr[data-account-url]');
-
-                if (row && !event.target.closest('a, button, input, select')) {
-                    window.location.assign(row.dataset.accountUrl);
-                }
-            });
-        </script>
-    @endpush
 @endsection

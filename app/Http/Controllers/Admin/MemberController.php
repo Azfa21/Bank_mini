@@ -10,6 +10,8 @@ use App\Models\Member;
 use App\Models\Saver;
 use App\Services\MemberImportService;
 use App\Services\MemberRegistrationService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -113,7 +115,7 @@ class MemberController extends Controller
         return redirect()->route('admin.members.index')->with('success', 'Data anggota berhasil diperbarui.');
     }
 
-    public function destroy(Member $member)
+    public function destroy(Request $request, Member $member)
     {
         if ($member->saver()->withTrashed()->exists()) {
             if ($this->wantsJson()) {
@@ -123,7 +125,7 @@ class MemberController extends Controller
                 ], 422);
             }
 
-            return redirect()->route('admin.members.index')
+            return $this->memberIndexRedirect($request)
                 ->with('error', 'Anggota tidak dapat dihapus karena memiliki histori rekening penabung.');
         }
 
@@ -137,7 +139,23 @@ class MemberController extends Controller
             ]);
         }
 
-        return redirect()->route('admin.members.index')->with('success', "Anggota {$name} berhasil dihapus.");
+        return $this->memberIndexRedirect($request)->with('success', "Anggota {$name} berhasil dihapus.");
+    }
+
+    private function memberIndexRedirect(Request $request): RedirectResponse
+    {
+        if (! $request->boolean('return_to_member_data')) {
+            return redirect()->route('admin.members.index');
+        }
+
+        $query = ['type' => 'members'];
+        $search = $request->input('search');
+
+        if (is_string($search) && $search !== '') {
+            $query['search'] = $search;
+        }
+
+        return redirect()->route('admin.member-data.index', $query);
     }
 
     public function importForm(): View
@@ -189,8 +207,8 @@ class MemberController extends Controller
 
             fwrite($handle, "\xEF\xBB\xBF");
             fputcsv($handle, ['nis', 'nama', 'angkatan_keluar', 'kelas']);
-            fputcsv($handle, ['20260001', 'Budi Santoso', '2029', 'X RPL 1']);
-            fputcsv($handle, ['20260002', 'Citra Lestari', '2029', 'X TKJ 2']);
+            fputcsv($handle, ['10001', 'Budi Santoso', '2029', 'X RPL 1']);
+            fputcsv($handle, ['10002', 'Citra Lestari', '2029', 'X TKJ 2']);
 
             fclose($handle);
         }, 'template-import-anggota.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);

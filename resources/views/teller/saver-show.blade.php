@@ -88,7 +88,6 @@
                         Tutup rekening (lulus)
                     </a>
                 </div>
-                <p class="text-[13px] text-stone-600 mt-3">Pakai penutupan rekening hanya untuk siswa yang sudah lulus. Saldo di atas saldo mengendap dicairkan, sisanya tetap mengendap sampai diputuskan Administrator di bagian Kelulusan.</p>
             @else
                 <p role="alert" class="text-sm font-medium text-red-800 bg-red-50 border border-red-200 rounded-xl p-4">Rekening tidak aktif. Transaksi tidak dapat diproses. Hubungi Administrator untuk aktivasi.</p>
             @endif

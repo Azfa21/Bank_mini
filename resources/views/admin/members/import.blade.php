@@ -74,6 +74,7 @@
             <ul class="text-sm text-stone-600 space-y-1.5 list-disc list-inside">
                 <li>Baris pertama berisi header kolom: <code class="font-mono text-xs bg-stone-100 px-1 rounded">nis</code>, <code class="font-mono text-xs bg-stone-100 px-1 rounded">nama</code>, <code class="font-mono text-xs bg-stone-100 px-1 rounded">angkatan_keluar</code>, <code class="font-mono text-xs bg-stone-100 px-1 rounded">kelas</code></li>
                 <li>Kolom <strong>nis</strong> dan <strong>nama</strong> wajib diisi; angkatan keluar dan kelas opsional</li>
+                <li>NIS anggota baru harus terdiri dari 1 sampai 5 digit angka. NIS lama tetap dapat digunakan untuk pembaruan kelas.</li>
                 <li>Kelas ditulis dengan format tingkat, jurusan, dan rombel, misalnya <strong>X RPL 1</strong> atau <strong>XI TKJ 2</strong></li>
                 <li>Pemisah kolom koma atau titik-koma didukung otomatis</li>
                 <li>NIS yang sudah terdaftar akan dilewati tanpa mengubah data lama. Satu pengecualian: kolom kelas ikut memperbarui data anggota yang sudah ada, sedangkan kelas penabung yang sudah punya rekening tidak berubah</li>

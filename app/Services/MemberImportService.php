@@ -207,6 +207,13 @@ class MemberImportService
                     continue;
                 }
 
+                if (preg_match('/\A[0-9]{1,5}\z/', $entry['nis']) !== 1) {
+                    $summary['failed']++;
+                    $this->reportIssue($summary, null, "NIS {$entry['nis']} harus terdiri dari 1 sampai 5 digit angka.");
+
+                    continue;
+                }
+
                 Member::create([
                     'nis' => $entry['nis'],
                     'full_name' => $entry['nama'],

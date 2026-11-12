@@ -67,29 +67,13 @@ class AccountingReportController extends Controller
 
         $isBalanced = $trialBalance['is_balanced'];
 
-        $periodTotals = $makeQuery()
-            ->selectRaw('account_code, COALESCE(SUM(debit_amount), 0) as total_debit, COALESCE(SUM(credit_amount), 0) as total_credit')
-            ->groupBy('account_code')
-            ->get()
-            ->keyBy('account_code');
-
         $visibleBalances = $accountCode === ''
             ? $balances
             : array_intersect_key($balances, [$accountCode => true]);
-        $summaryBalances = [];
         $cashEndingBalance = 0;
 
-        foreach ($visibleBalances as $code => $balance) {
-            $period = $periodTotals->get($code);
-            $ending = $balance['net_debit'] - $balance['net_credit'];
-
-            $summaryBalances[$code] = [
-                'name' => $balance['name'],
-                'total_debit' => (int) ($period->total_debit ?? 0),
-                'total_credit' => (int) ($period->total_credit ?? 0),
-                'ending_balance' => $ending,
-            ];
-            $cashEndingBalance += $ending;
+        foreach ($visibleBalances as $balance) {
+            $cashEndingBalance += $balance['net_debit'] - $balance['net_credit'];
         }
 
         $normalBalance = $accounts[$apiAccountCode]['normal'];
@@ -132,7 +116,6 @@ class AccountingReportController extends Controller
             'dateFrom',
             'dateTo',
             'search',
-            'summaryBalances',
             'cashEndingBalance',
             'isBalanced',
             'balanceDate'

@@ -10,6 +10,8 @@ use App\Models\AuditLog;
 use App\Models\DailyReport;
 use App\Services\AuditLogService;
 use App\Services\DailyReportService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class DailyReportController extends Controller
 {
@@ -42,6 +44,37 @@ class DailyReportController extends Controller
         return view('reports.index', [
             'reports' => $reports,
             'period' => 'daily',
+        ]);
+    }
+
+    public function print(Request $request)
+    {
+        $this->authorize('viewAny', DailyReport::class);
+
+        $filters = $request->validate([
+            'report_date' => ['nullable', 'date_format:Y-m-d'],
+            'status' => ['nullable', 'in:draft,submitted,approved,rejected'],
+        ]);
+        $reportDate = Carbon::parse($filters['report_date'] ?? now()->toDateString());
+
+        $reports = DailyReport::query()
+            ->with('teller')
+            ->whereDate('report_date', $reportDate->toDateString())
+            ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
+            ->orderBy('teller_id')
+            ->orderBy('id')
+            ->get();
+
+        return view('reports.daily-print', [
+            'reports' => $reports,
+            'reportDate' => $reportDate,
+            'status' => $filters['status'] ?? null,
+            'totals' => [
+                'count' => $reports->count(),
+                'deposit' => (int) $reports->sum('total_deposit'),
+                'cash_received' => (int) $reports->sum('total_cash_received'),
+                'withdrawal' => (int) $reports->sum('total_withdrawal'),
+            ],
         ]);
     }
 

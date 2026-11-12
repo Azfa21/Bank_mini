@@ -8,7 +8,7 @@
         <div>
             <p class="text-xs font-semibold text-brand-900">PENUTUPAN REKENING</p>
             <h1 class="text-2xl font-bold text-stone-900 mt-1">Tutup rekening karena lulus</h1>
-            <p class="text-sm text-stone-600 mt-1">Saldo di atas saldo mengendap dicairkan di loket, lalu Administrator memutuskan dari bagian Kelulusan.</p>
+            <p class="text-sm text-stone-600 mt-1">Saldo di atas saldo mengendap dicairkan di loket. Rekening lalu ditutup dan siswa tercatat sebagai alumni.</p>
         </div>
         <a href="{{ route('teller.members.show', $account) }}" class="inline-flex items-center min-h-[44px] text-sm font-semibold text-brand-900 hover:underline">&larr; Kembali ke profil</a>
     </div>
@@ -33,7 +33,6 @@
                     <p class="text-2xl font-bold text-stone-900 tnum">Rp {{ number_format($payableBalance, 0, ',', '.') }}</p>
                     <p class="text-[13px] text-stone-600">Saldo saat ini: <span class="tnum font-medium text-stone-800">Rp {{ number_format($account->current_balance, 0, ',', '.') }}</span></p>
                     <p class="text-[13px] text-stone-600">Saldo mengendap: <span class="tnum font-medium text-stone-800">Rp {{ number_format($minimumBalance, 0, ',', '.') }}</span></p>
-                    <p class="text-[13px] text-stone-600 mt-3">Saldo mengendap tidak bisa dicairkan dan tetap tersimpan di rekening sampai ditutup.</p>
                 </div>
             </div>
         </aside>
@@ -42,7 +41,7 @@
             <div class="bg-white rounded-2xl border border-stone-200 ledger-rule p-5 sm:p-6">
                 <h2 class="text-base font-bold text-stone-900">Konfirmasi penutupan</h2>
 
-                <form method="POST" action="{{ route('teller.accounts.closure.store', $account) }}" class="mt-4 space-y-5" data-confirm="Cairkan saldo di atas saldo mengendap dan ajukan penutupan rekening? Uang diserahkan ke penabung sekarang.">
+                <form method="POST" action="{{ route('teller.accounts.closure.store', $account) }}" class="mt-4 space-y-5" data-confirm="Cairkan saldo di atas saldo mengendap, tutup rekening, dan catat siswa sebagai alumni?">
                     @csrf
 
                     <div>
@@ -56,16 +55,13 @@
 
                     <div>
                         <x-input-label for="notes">Catatan (opsional)</x-input-label>
-                        <x-textarea id="notes" name="notes" rows="2" maxlength="500"
-                            aria-describedby="notes-help" />
-                        <p id="notes-help" class="text-[13px] text-stone-600 mt-1.5">Misalnya nomor kontak wali atau alasan penutupan.</p>
+                        <x-textarea id="notes" name="notes" rows="2" maxlength="500" />
                         <x-input-error :message="$errors->first('notes')" />
                     </div>
 
-                    <x-primary-button variant="danger" data-loading-text="Mencairkan saldo...">
-                        Cairkan saldo & ajukan penutupan
+                    <x-primary-button variant="danger" data-loading-text="Memproses penutupan...">
+                        Cairkan saldo & tutup rekening
                     </x-primary-button>
-                    <p class="text-[13px] text-stone-600 text-center">Saldo langsung dicairkan ke penabung. Bila Administrator menolak dari bagian Kelulusan, saldo dikembalikan ke rekening.</p>
                 </form>
             </div>
         </section>
