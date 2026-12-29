@@ -27,7 +27,7 @@
             </div>
 
             <h1 class="text-[26px] leading-tight font-bold text-stone-900 mt-5">Lupa password</h1>
-            <p class="text-sm text-stone-600 mt-1.5">Masukkan username pegawai. Kode dikirim ke email terdaftar, berlaku {{ config('recovery.otp_expire_minutes', 10) }} menit, dan hanya bisa dipakai sekali.</p>
+            <p class="text-sm text-stone-600 mt-1.5">Kode dikirim ke email terdaftar, berlaku {{ config('recovery.otp_expire_minutes', 10) }} menit, dan hanya bisa dipakai sekali.</p>
         </div>
 
         <!-- Main Card -->

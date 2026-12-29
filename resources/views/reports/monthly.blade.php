@@ -64,32 +64,3 @@
             </dl>
         </div>
     </div>
-
-    <div class="bg-white rounded-2xl border border-stone-200 overflow-x-auto">
-        <table class="w-full text-sm">
-            <thead class="bg-stone-100 text-left">
-                <tr>
-                    <th class="px-5 py-3">Nomor laporan</th>
-                    <th class="px-5 py-3">Tanggal</th>
-                    <th class="px-5 py-3">Teller</th>
-                    <th class="px-5 py-3 text-right">Saldo sistem</th>
-                    <th class="px-5 py-3">Status</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-stone-100">
-                @forelse ($reports as $report)
-                    <tr class="hover:bg-stone-50">
-                        <td class="px-5 py-3 tnum font-medium">{{ $report->report_number }}</td>
-                        <td class="px-5 py-3 tnum">{{ $report->report_date->format('d/m/Y') }}</td>
-                        <td class="px-5 py-3">{{ $report->teller->full_name ?? '-' }}</td>
-                        <td class="px-5 py-3 text-right tnum">Rp {{ number_format($report->closing_balance_system, 0, ',', '.') }}</td>
-                        <td class="px-5 py-3">{{ $report->statusLabel() }}</td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="5" class="px-5 py-8 text-center text-sm text-stone-600">Belum ada laporan harian pada bulan ini.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>

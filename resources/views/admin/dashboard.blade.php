@@ -70,11 +70,7 @@
             <div class="text-xl font-semibold text-stone-900 mt-1">Rp {{ number_format($summary['cash_teller'], 0, ',', '.') }}</div>
         </div>
         <div class="bg-white rounded-xl border border-stone-200 p-5">
-            <div class="text-sm text-stone-500">Kas utama</div>
-            <div class="text-xl font-semibold text-stone-900 mt-1">Rp {{ number_format($summary['cash_vault'], 0, ',', '.') }}</div>
-        </div>
-        <div class="bg-white rounded-xl border border-stone-200 p-5">
-            <div class="text-sm text-stone-500">Total kas (laci + kas utama)</div>
+            <div class="text-sm text-stone-500">Total kas</div>
             <div class="text-xl font-semibold text-brand-900 mt-1">Rp {{ number_format($summary['total_cash'], 0, ',', '.') }}</div>
         </div>
     </div>

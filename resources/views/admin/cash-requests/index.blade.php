@@ -12,12 +12,7 @@
 
     <section aria-label="Saldo pos kas" class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 mb-4 sm:mb-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-            <div class="text-[13px] font-medium text-stone-600">Kas utama (akun 102)</div>
-            <div class="tnum text-2xl font-bold text-stone-900 mt-1">Rp {{ number_format($mainCashBalance, 0, ',', '.') }}</div>
-            <p class="text-xs text-stone-600 mt-1">Sisa kas akhir hari dari penyapuan laporan harian.</p>
-        </div>
-        <div>
-            <div class="text-[13px] font-medium text-stone-600">Kas laci teller (akun 101)</div>
+            <div class="text-[13px] font-medium text-stone-600">Kas laci teller</div>
             <div class="tnum text-2xl font-bold text-stone-900 mt-1">Rp {{ number_format($drawerCashBalance, 0, ',', '.') }}</div>
             <p class="text-xs text-stone-600 mt-1">Kas yang sedang memikul tanggung jawab di loket.</p>
         </div>

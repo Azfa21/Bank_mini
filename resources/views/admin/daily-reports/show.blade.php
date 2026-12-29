@@ -60,10 +60,6 @@
                         <dd class="tnum font-semibold text-brand-900">+ Rp {{ number_format($report->total_deposit, 0, ',', '.') }}</dd>
                     </div>
                     <div class="flex justify-between gap-3">
-                        <dt class="text-stone-600">Kas dari kas utama</dt>
-                        <dd class="tnum font-semibold text-brand-900">+ Rp {{ number_format($report->total_cash_received, 0, ',', '.') }}</dd>
-                    </div>
-                    <div class="flex justify-between gap-3">
                         <dt class="text-stone-600">Total penarikan</dt>
                         <dd class="tnum font-semibold text-red-800">− Rp {{ number_format($report->total_withdrawal, 0, ',', '.') }}</dd>
                     </div>
