@@ -5,7 +5,6 @@
 
 @section('content')
     <div class="mb-5">
-        <p class="text-xs font-semibold text-brand-900">KEPUTUSAN KAS</p>
         <h1 class="text-2xl font-bold text-stone-900 mt-1">Permintaan kas teller</h1>
         <p class="text-sm text-stone-600 mt-1">Setuju berarti kas dianggap cair: jurnal langsung memindahkan tanggung jawab kas dari kas utama ke laci teller.</p>
     </div>

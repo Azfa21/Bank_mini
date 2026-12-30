@@ -2,13 +2,6 @@
 
 return [
 
-    /*
-     * Alasan: satu tautan Data memuat pengelolaan siswa serta proses kenaikan dan kelulusan.
-     * Laporan mengelompokkan keluaran angka dan keputusan kas; penutupan rekening diputuskan
-     * dari alur kelulusan. Buku Besar, Neraca Saldo, dan Audit Jurnal ada di satu halaman.
-     * Konfigurasi dibiarkan tautan langsung karena hanya satu tujuan; dropdown berisi satu
-     * item menambah satu klik tanpa membantu.
-     */
     'admin' => [
         [
             'label' => 'Data',

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Kenaikan & Kelulusan Siswa | Bank Mini')
-@section('section', 'Administrator · Data Siswa')
+@section('section', 'Administrator')
 
 @section('content')
     @include('admin.student-lifecycle.switcher', ['activeSection' => 'promotions'])
@@ -10,7 +10,7 @@
 
     @if ($alreadyRun)
         <div>
-            
+
         </div>
     @endif
 

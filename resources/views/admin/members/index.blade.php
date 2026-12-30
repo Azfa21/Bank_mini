@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Data Anggota & Penabung | Bank Mini')
-@section('section', 'Administrator · Data Anggota & Penabung')
+@section('section', 'Administrator')
 
 @section('content')
     @include('admin.member-data.selector')

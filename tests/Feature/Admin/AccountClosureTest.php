@@ -50,7 +50,6 @@ class AccountClosureTest extends TellerTestCase
         $this->actingAsTeller()
             ->post(route('teller.accounts.closure.store', $this->account), ['pin' => '123456']);
 
-        // Batas rekening Rp 20.000 lebih ketat daripada pengaturan global Rp 10.000.
         $this->assertSame(20000, $this->account->refresh()->balance);
         $this->assertDatabaseHas('account_closures', [
             'account_id' => $this->account->id,

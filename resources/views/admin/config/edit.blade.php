@@ -1,11 +1,10 @@
 @extends('layouts.app')
 
 @section('title', 'Konfigurasi Sistem | Bank Mini')
-@section('section', 'Administrator · Konfigurasi')
+@section('section', 'Administrator')
 
 @section('content')
     <div>
-        <p class="text-xs font-semibold text-brand-900">PENGATURAN GLOBAL</p>
         <h1 class="text-2xl font-bold text-stone-900 mt-1">Konfigurasi sistem</h1>
         <p class="text-sm text-stone-600 mt-1 mb-5">Perubahan langsung dipakai loket, struk, validasi penarikan, dan saran isian kelas.</p>
 
