@@ -1,0 +1,31 @@
+services:
+  app:
+    image: ghcr.io/azfa21/bank_mini:${IMAGE_TAG:-latest}
+    container_name: bank-mini
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    # Cloudflare Tunnel di server meneruskan azfa.blackboxindotech.com ke
+    # localhost:19993, jadi hanya port loopback ini yang dibuka.
+    ports:
+      - "127.0.0.1:19993:80"
+    volumes:
+      - db-data:/var/www/database
+      - storage-data:/var/www/storage
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1/up"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  db-data:
+    name: bank-mini-db
+  storage-data:
+    name: bank-mini-storage
