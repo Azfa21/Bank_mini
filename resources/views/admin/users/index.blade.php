@@ -1,7 +1,7 @@
 ﻿@extends('layouts.app')
 
 @section('title', 'Kelola Pengguna | Bank Mini')
-@section('section', 'Administrator · Pengguna')
+@section('section', 'Administrator')
 
 @section('content')
     <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between mb-6">

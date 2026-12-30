@@ -18,7 +18,7 @@
             <p class="text-sm text-stone-600 mt-1">
                 {{ $isMonthly
                     ? 'Rekap setoran, penarikan, dan status laporan harian.'
-                    : 'Dahulukan status menunggu. Periksa arus kas sebelum menyetujui.' }}
+                    : 'Dahulukan status menunggu.' }}
             </p>
         </div>
 

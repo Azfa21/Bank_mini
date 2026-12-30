@@ -118,7 +118,6 @@
                     @if ($currentUser)
                         <div class="text-right hidden sm:block">
                             <p class="text-sm font-medium text-stone-900 leading-tight truncate max-w-[160px]">{{ $currentUser->full_name }}</p>
-                            <p class="text-xs text-stone-600 leading-tight">{{ $roleLabel }}</p>
                         </div>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
