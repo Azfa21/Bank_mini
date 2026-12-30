@@ -21,7 +21,6 @@
 
     <form method="GET" action="{{ route('admin.member-data.index', ['type' => 'members']) }}" class="mb-4 bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 flex flex-col sm:flex-row gap-3 sm:items-end sm:flex-wrap">
         <div class="sm:w-80">
-            <x-input-label for="search">Cari anggota</x-input-label>
             <x-input id="search" name="search" type="search" :value="request('search')" placeholder="NIS, nama, kelas, atau angkatan keluar" />
         </div>
         <x-primary-button>Tampilkan</x-primary-button>

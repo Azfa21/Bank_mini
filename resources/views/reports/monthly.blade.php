@@ -1,11 +1,8 @@
 @php
     $indexRoute = route('admin.reports.monthly');
 @endphp
-
-    <p class="text-xs font-semibold text-brand-900 mb-3">REKAP BULANAN</p>
     <form method="GET" action="{{ $indexRoute }}" class="mb-5 bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 flex flex-col sm:flex-row gap-3 sm:items-end print:hidden">
         <div class="sm:w-56">
-            <x-input-label for="month">Bulan</x-input-label>
             <x-input id="month" name="month" type="month" :value="$month" />
         </div>
         <x-primary-button>Tampilkan</x-primary-button>

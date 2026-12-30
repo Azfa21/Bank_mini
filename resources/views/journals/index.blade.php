@@ -31,11 +31,9 @@
             </x-select>
         </div>
         <div>
-            <x-input-label for="date_from">Dari tanggal</x-input-label>
             <x-input id="date_from" name="date_from" type="date" :value="request('date_from')" />
         </div>
         <div>
-            <x-input-label for="date_to">Sampai tanggal</x-input-label>
             <x-input id="date_to" name="date_to" type="date" :value="request('date_to')" />
         </div>
         <x-primary-button>

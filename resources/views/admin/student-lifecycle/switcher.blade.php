@@ -10,7 +10,6 @@
 
     <form method="GET" action="{{ route('admin.student-lifecycle.index') }}" class="flex flex-col gap-2 sm:flex-row sm:items-end">
         <div class="sm:w-52">
-            <x-input-label for="student-lifecycle-section">Pilih proses</x-input-label>
             <x-select id="student-lifecycle-section" name="section">
                 <option value="promotions" @selected($activeSection === 'promotions')>Kenaikan kelas</option>
                 <option value="graduations" @selected($activeSection === 'graduations')>Kelulusan siswa</option>

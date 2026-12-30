@@ -16,11 +16,9 @@
     <form method="GET" action="{{ route('admin.member-data.index') }}" class="mb-4 bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 flex flex-col sm:flex-row gap-3 sm:items-end sm:flex-wrap">
         <input type="hidden" name="type" value="savers">
         <div class="sm:w-72">
-            <x-input-label for="search">Cari penabung</x-input-label>
             <x-input id="search" name="search" type="search" :value="request('search')" placeholder="Nama, no. siswa, atau kelas" />
         </div>
         <div class="sm:w-48">
-            <x-input-label for="status">Status</x-input-label>
             <x-select id="status" name="status">
                 <option value="">Semua status</option>
                 @foreach (['active' => 'Aktif', 'blocked' => 'Diblokir', 'graduated' => 'Alumni'] as $value => $label)

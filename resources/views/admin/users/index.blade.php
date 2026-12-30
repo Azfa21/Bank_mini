@@ -16,7 +16,6 @@
 
     <form method="GET" action="{{ route('admin.users.index') }}" class="mb-4 bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 flex flex-col sm:flex-row gap-3 sm:items-end sm:flex-wrap">
         <div class="sm:w-48">
-            <x-input-label for="role">Peran</x-input-label>
             <x-select id="role" name="role">
                 <option value="">Semua peran</option>
                 @foreach (['admin' => 'Administrator', 'teller' => 'Teller'] as $value => $label)
@@ -25,7 +24,6 @@
             </x-select>
         </div>
         <div class="sm:w-48">
-            <x-input-label for="status">Status</x-input-label>
             <x-select id="status" name="status">
                 <option value="">Semua status</option>
                 <option value="active" @selected(request('status') === 'active')>Aktif</option>

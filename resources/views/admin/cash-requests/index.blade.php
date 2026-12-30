@@ -6,14 +6,14 @@
 @section('content')
     <div class="mb-5">
         <h1 class="text-2xl font-bold text-stone-900 mt-1">Permintaan kas teller</h1>
-        <p class="text-sm text-stone-600 mt-1">Setuju berarti kas dianggap cair: jurnal langsung memindahkan tanggung jawab kas dari kas utama ke laci teller.</p>
+        <p class="text-sm text-stone-600 mt-1">Setuju berarti kas dianggap cair.</p>
     </div>
 
     <section aria-label="Saldo pos kas" class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 mb-4 sm:mb-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
             <div class="text-[13px] font-medium text-stone-600">Kas laci teller</div>
             <div class="tnum text-2xl font-bold text-stone-900 mt-1">Rp {{ number_format($drawerCashBalance, 0, ',', '.') }}</div>
-            <p class="text-xs text-stone-600 mt-1">Kas yang sedang memikul tanggung jawab di loket.</p>
+
         </div>
     </section>
 

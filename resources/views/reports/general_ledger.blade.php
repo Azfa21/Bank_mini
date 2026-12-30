@@ -32,15 +32,12 @@
 
     <form method="GET" action="{{ $indexRoute }}" class="mb-4 grid grid-cols-1 gap-2.5 rounded-2xl border border-stone-200 bg-white p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-3 xl:grid-cols-[minmax(13rem,1.15fr)_minmax(10rem,.85fr)_minmax(10rem,.85fr)_minmax(17rem,1.55fr)_8rem_9rem]">
         <div>
-            <x-input-label for="date_from">Dari tanggal</x-input-label>
             <x-input id="date_from" name="date_from" type="date" :value="$dateFrom" />
         </div>
         <div>
-            <x-input-label for="date_to">Sampai tanggal</x-input-label>
             <x-input id="date_to" name="date_to" type="date" :value="$dateTo" />
         </div>
         <div>
-            <x-input-label for="search">Cari jurnal kas</x-input-label>
             <x-input id="search" name="search" :value="$search" placeholder="No. jurnal, referensi, atau keterangan" autocomplete="off" />
         </div>
         <button type="submit" class="inline-flex min-h-[44px] w-fit cursor-pointer items-center justify-center justify-self-start rounded-xl bg-brand-800 px-3 text-[13px] font-semibold text-white transition-colors hover:bg-brand-900 focus-visible:outline-brand-800">Tampilkan</button>
@@ -66,7 +63,6 @@
 
     <section id="mutasi" aria-label="Detail mutasi kas" class="scroll-mt-4">
         <div class="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <h2 class="text-lg font-semibold text-stone-900">Detail mutasi kas{{ $accountCode !== '' ? ' · '.$accounts[$accountCode]['name'] : '' }}</h2>
             <p class="text-xs text-stone-600">{{ $dateSummary }}{{ $search !== '' ? ' · hasil pencarian “'.$search.'”' : '' }}</p>
         </div>
 

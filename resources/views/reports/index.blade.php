@@ -25,7 +25,6 @@
         <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
             <form method="GET" action="{{ route('admin.reports.index') }}" class="flex flex-col gap-2 sm:flex-row sm:items-end">
                 <div class="sm:w-44">
-                    <x-input-label for="report-period">Periode laporan</x-input-label>
                     <x-select id="report-period" name="period">
                         <option value="daily" @selected(! $isMonthly)>Harian</option>
                         <option value="monthly" @selected($isMonthly)>Bulanan</option>

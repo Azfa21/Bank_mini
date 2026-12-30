@@ -13,7 +13,6 @@
 @section('content')
     <div class="mb-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between print:hidden">
         <div>
-            <p class="text-xs font-semibold text-brand-900">REKAP BULANAN</p>
             <h1 class="text-2xl font-bold text-stone-900 mt-1">Laporan bulanan {{ $periodLabel }}</h1>
         </div>
         <div class="flex flex-wrap gap-2.5">

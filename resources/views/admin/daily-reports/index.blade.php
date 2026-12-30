@@ -1,7 +1,6 @@
     <form method="GET" action="{{ route('admin.reports.index') }}" class="mb-4 bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 flex flex-col sm:flex-row gap-3 sm:items-end">
         <input type="hidden" name="period" value="daily">
         <div class="sm:w-48">
-            <x-input-label for="status">Status</x-input-label>
             <x-select id="status" name="status">
                 <option value="">Semua status</option>
                 @foreach (['submitted' => 'Menunggu validasi', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'] as $value => $label)
@@ -10,11 +9,10 @@
             </x-select>
         </div>
         <div class="sm:w-56">
-            <x-input-label for="report_date">Tanggal kerja</x-input-label>
             <x-input id="report_date" name="report_date" type="date" :value="request('report_date')" />
         </div>
         <x-primary-button>
-            Tampilkan laporan       
+            Tampilkan laporan
         </x-primary-button>
         <button type="submit" formaction="{{ route('admin.reports.daily.print') }}" formtarget="_blank" class="inline-flex items-center justify-center min-h-[44px] px-4 text-sm font-semibold text-white bg-brand-800 rounded-xl hover:bg-brand-900">
             {{ request('report_date') ? 'Cetak laporan' : 'Cetak laporan hari ini' }}
