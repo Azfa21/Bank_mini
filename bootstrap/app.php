@@ -20,6 +20,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Origin hanya bisa dicapai lewat Cloudflare Tunnel (port terikat
+        // loopback), jadi header forwarded dari tunnel aman dipercaya:
+        // tanpa ini skema terbaca http dan IP asli pengunjung hilang.
+        $middleware->trustProxies(at: '*');
+
         $middleware->append(SecurityHeaders::class);
 
         $middleware->api(append: [
