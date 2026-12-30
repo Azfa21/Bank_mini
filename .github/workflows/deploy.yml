@@ -42,11 +42,14 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       image_tag: ${{ steps.tag.outputs.image_tag }}
+      image_repo: ${{ steps.tag.outputs.image_repo }}
     steps:
       - uses: actions/checkout@v4
       - name: Compute image tag
         id: tag
-        run: echo "image_tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "image_tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "image_repo=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
       - name: Set up Buildx
         uses: docker/setup-buildx-action@v3
       - name: Log in to GHCR
@@ -61,8 +64,8 @@ jobs:
           context: .
           push: true
           tags: |
-            ghcr.io/${{ github.repository }}:${{ steps.tag.outputs.image_tag }}
-            ghcr.io/${{ github.repository }}:latest
+            ${{ steps.tag.outputs.image_repo }}:${{ steps.tag.outputs.image_tag }}
+            ${{ steps.tag.outputs.image_repo }}:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
